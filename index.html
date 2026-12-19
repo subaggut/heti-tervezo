@@ -24,7 +24,7 @@ body{min-height:100vh}
 button,input,select,textarea{font-family:inherit;color:inherit}
 button{cursor:pointer}
 .app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
-main{flex:1;padding:0 16px 110px}
+main{flex:1;padding:0 16px 170px}
 header.top{padding:calc(20px + env(safe-area-inset-top)) 16px 8px;display:flex;flex-direction:column;gap:6px}
 .row{display:flex;align-items:center;gap:8px}
 .between{justify-content:space-between}
@@ -144,6 +144,42 @@ nav.bottom button.on i{background:var(--rose-2)}
 .arch-week li{font-size:14.5px;margin:3px 0}
 .srch{width:100%;font-size:16px;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* új lista */
+.ghead{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:8px 2px 6px;border-bottom:2px solid var(--line)}
+.ghead .grp{font-size:12.5px}
+.ghead .n{font-size:12px;font-weight:700;color:var(--muted)}
+.catrow{display:flex;align-items:center;gap:6px;margin:10px 0 6px}
+.catbtn{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:transparent;padding:0 2px;min-height:40px;font-size:15px;font-weight:800;text-align:left}
+.catbtn .chev{flex:none;width:18px;display:inline-flex;justify-content:center;color:var(--muted);transition:transform .15s}
+.catbtn[aria-expanded=false] .chev{transform:rotate(-90deg)}
+.catbtn .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.catbtn .n{flex:none;font-size:12px;font-weight:800;color:var(--muted);background:var(--rose-4);border-radius:999px;padding:1px 8px}
+.plus{flex:none;width:40px;height:40px;border:0;border-radius:999px;background:var(--rose-4);color:var(--rose);font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.ccard{background:var(--card);border-radius:16px;box-shadow:0 1px 0 #F3D9E1;border:1.5px solid transparent}
+.ccard.open{border-color:var(--rose-3)}
+.cline{width:100%;display:flex;align-items:center;gap:10px;border:0;background:transparent;text-align:left;padding:11px 14px;min-height:48px;font-size:15.5px;font-weight:700;line-height:1.3}
+.cline .tt{flex:1;min-width:0;overflow-wrap:anywhere}
+.dot{flex:none;width:8px;height:8px;border-radius:999px;background:#D6578A}
+.cline .c{flex:none;font-size:12px;font-weight:800;color:var(--muted)}
+.cbody{padding:0 14px 12px;display:flex;flex-direction:column;gap:6px}
+.cbody .subs{margin:0 0 0 4px}
+.movebtn.back{background:var(--lav-3);color:#4F3A7A}
+.movebtn.gray{background:var(--rose-4);color:#8E2A52}
+.emptyrow{border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:700;padding:6px 2px;min-height:36px;text-align:left}
+.editbtn{display:inline-flex;align-items:center;gap:6px;border:0;min-height:38px;padding:0 14px;border-radius:999px;background:#fff;color:var(--ink);font-size:13.5px;font-weight:800;box-shadow:0 1px 0 #F3D9E1}
+.editbtn.on{background:var(--ink);color:#fff}
+.info{background:var(--lav-3);color:#4F3A7A;border-radius:16px;padding:10px 14px;font-size:13.5px;font-weight:700;line-height:1.4;margin-top:12px}
+.erow{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:14px;padding:4px 6px 4px 14px;min-height:50px;margin-top:6px}
+.erow .nm{flex:1;min-width:0;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.erow .n{font-size:12px;font-weight:800;color:var(--muted);padding:0 4px}
+.eb{flex:none;width:38px;height:38px;border:0;border-radius:999px;background:var(--rose-4);color:#8E2A52;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+.eb:disabled{opacity:.35}
+.dashrow{width:100%;margin-top:6px;min-height:44px;border:2px dashed #EDBFCE;border-radius:14px;background:transparent;color:var(--rose);font-size:14px;font-weight:800;text-align:left;padding:0 14px}
+.fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(78px + env(safe-area-inset-bottom));z-index:10;width:60px;height:60px;border:0;border-radius:999px;background:var(--rose-2);color:#fff;font-size:30px;font-weight:700;box-shadow:0 6px 18px rgba(160,49,90,.28);display:flex;align-items:center;justify-content:center}
+.lbl{font-size:11.5px;font-weight:800;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+.bigin{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--rose-3);border-radius:16px;padding:0 14px;min-height:54px}
+.bigin input{flex:1;min-width:0;border:0;outline:none;background:transparent;font-size:17px;font-weight:700}
+.recent{background:#fff;border-radius:14px;padding:8px 14px;font-size:14px;display:flex;flex-direction:column;gap:3px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:700;z-index:30}
 </style>
 </head>
@@ -189,7 +225,8 @@ function blankState() {
 }
 
 let S = load();
-const ui = { mode: (() => { try { return localStorage.getItem('hetiTervezo:v1:mode') || 'list'; } catch (e) { return 'list'; } })(), view: 'het', col: null, day: null, filter: 'all', detail: null, focus: null, search: '' };
+const ui = { mode: (() => { try { return localStorage.getItem('hetiTervezo:v1:mode') || 'list'; } catch (e) { return 'list'; } })(), view: 'het', col: null, day: null, filter: 'all', detail: null, focus: null, search: '', edit: false, openTask: null, inlineAdd: null, showEmpty: null, addSheet: false, sheetCat: null, sheetWhere: null, recent: [],
+  collapsed: new Set((() => { try { return JSON.parse(localStorage.getItem('hetiTervezo:v1:collapsed') || '[]'); } catch (e) { return []; } })()) };
 
 function load() {
   try {
@@ -374,7 +411,8 @@ function viewHet() {
   if (!ui.col || !S.columns.some((c) => c.id === ui.col)) ui.col = firstCol();
   const closeD = new Date(S.weekEnd);
   let h = `<header class="top"><div class="row between"><span class="sub">${esc(weekLabel(S.weekEnd))}</span>
-    <span class="pill">Zárás: ${DAYLONG[closeD.getDay()].slice(0, 3)}. ${esc(S.settings.closeTime)}</span></div><h1>Aktuális hét</h1></header><main>`;
+    <span class="pill">Zárás: ${DAYLONG[closeD.getDay()].slice(0, 3)}. ${esc(S.settings.closeTime)}</span></div>
+    <div class="row between"><h1>Aktuális hét</h1><button class="editbtn ${ui.edit ? 'on' : ''}" data-act="toggleEdit" aria-pressed="${!!ui.edit}">${pen} ${ui.edit ? 'Kész' : 'Szerkesztés'}</button></div></header><main>`;
   // naptár
   h += '<section aria-label="Naptár"><div class="days">';
   for (const d of days) {
@@ -401,6 +439,7 @@ function viewHet() {
   }
   h += `<label class="addrow small"><span aria-hidden="true">+</span><input data-add="event" data-key="ev-${ui.day}" placeholder="Időpont, pl. 14:30 Fogorvos" enterkeyhint="done"></label>
     <label class="hint" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-bind="evRepeat" ${ui.evRepeat ? 'checked' : ''} style="width:18px;height:18px;accent-color:#EE8FAE;margin:0"> minden ${DAYLONG[sd.getDay()]} ismétlődjön</label></div></section>`;
+  if (ui.edit) return h + viewEdit() + '</main>';
   h += `<div class="seg" style="justify-content:flex-start;margin:12px 0 4px"><button class="chip ${ui.mode !== 'kanban' ? 'on' : 'lav'}" data-act="setMode" data-v="list">Lista</button><button class="chip ${ui.mode === 'kanban' ? 'on' : 'lav'}" data-act="setMode" data-v="kanban">Kanban</button></div>`;
   if (ui.mode === 'kanban') return h + viewKanban() + '</main>';
   // oszlopok
@@ -409,20 +448,108 @@ function viewHet() {
     const n = S.tasks.filter((t) => t.where === 'current' && t.col === c.id).length;
     h += `<button class="tab ${c.done ? 'c-done' : i === 1 ? 'c-1' : ''} ${ui.col === c.id ? 'on' : ''}" data-act="pickCol" data-col="${c.id}" aria-pressed="${ui.col === c.id}">${esc(c.name)} ${n}</button>`;
   });
-  h += '<button class="tab add" data-act="addCol" aria-label="Új oszlop">+</button></nav>';
-  const isDoneCol = ui.col === doneCol();
+  h += '</nav>';
   for (const g of S.groups) {
+    const [ink] = groupColor(g.id);
     const cats = catsOf(g.id);
-    let gh = '';
+    const inCat = (c) => S.tasks.filter((t) => t.where === 'current' && t.col === ui.col && t.catId === c.id).sort(sortTasks);
+    const total = cats.reduce((a, c) => a + inCat(c).length, 0);
+    const showEmpty = ui.showEmpty === g.id;
+    let gh = '', emptyN = 0;
     for (const c of cats) {
-      const ts = S.tasks.filter((t) => t.where === 'current' && t.col === ui.col && t.catId === c.id).sort(sortTasks);
-      if (isDoneCol && !ts.length) continue;
-      gh += catHeader(c) + '<div class="list">' + ts.map((t) => taskCard(t, { showAddSub: !isDoneCol })).join('') + (isDoneCol ? '' : addRow('task', c.id, 'current', ui.col)) + '</div>';
+      const ts = inCat(c);
+      const adding = ui.inlineAdd === c.id;
+      if (!ts.length && !adding && !showEmpty) { emptyN++; continue; }
+      const collapsed = ui.collapsed.has(c.id) && !adding;
+      gh += `<div class="catrow"><button class="catbtn" data-act="toggleCat" data-id="${c.id}" aria-expanded="${!collapsed}"><span class="chev" aria-hidden="true">⌄</span><span class="nm">${esc(c.name)}</span><span class="n">${ts.length}</span></button>
+        <button class="plus" data-act="quickAdd" data-cat="${c.id}" aria-label="Új feladat ide: ${esc(c.name)}">+</button></div>`;
+      if (!collapsed) {
+        gh += '<div class="list">' + ts.map(compactCard).join('');
+        if (adding) gh += addRow('task', c.id, 'current', ui.col);
+        gh += '</div>';
+      }
     }
-    if (gh || !isDoneCol) h += groupHeader(g) + (gh || '<p class="empty">Még nincs kategória.</p>');
+    h += `<div class="ghead"><span class="grp" style="color:${ink}">${esc(g.name)}</span><span class="n">${total} feladat</span></div>${gh}`;
+    if (emptyN) h += `<button class="emptyrow" data-act="showEmpty" data-group="${g.id}">+ ${emptyN} üres kategória</button>`;
+    else if (showEmpty && cats.some((c) => !inCat(c).length)) h += `<button class="emptyrow" data-act="showEmpty" data-group="">Üres kategóriák elrejtése</button>`;
+    if (!gh && !emptyN) h += '<p class="empty">Még nincs kategória. Kapcsold be a Szerkesztést.</p>';
   }
-  if (!isDoneCol) h += '<div style="margin-top:20px"><button class="chip dash" data-act="addGroup">+ Új főkategória</button></div>';
   return h + '</main>';
+}
+
+function colMoveBtns(t) {
+  const i = S.columns.findIndex((c) => c.id === t.col);
+  const pv = S.columns[i - 1], nx = S.columns[i + 1];
+  return (pv ? `<button class="movebtn back" data-act="moveCol" data-id="${t.id}" data-to="${pv.id}">← ${esc(pv.name)}</button>` : '')
+    + (nx ? `<button class="movebtn" data-act="moveCol" data-id="${t.id}" data-to="${nx.id}">→ ${esc(nx.name)}</button>` : '');
+}
+function compactCard(t) {
+  const open = ui.openTask === t.id;
+  const isDone = t.col === doneCol();
+  const dn = t.subtasks.filter((s) => s.done).length;
+  let h = `<div class="ccard ${open ? 'open' : ''}"><button class="cline" data-act="toggleOpen" data-id="${t.id}" aria-expanded="${open}">
+    <span class="tt ${isDone ? 'done-t' : ''}">${esc(t.title)}</span>${t.urgent ? '<i class="dot" role="img" aria-label="Sürgős"></i>' : ''}${t.subtasks.length ? `<span class="c">${dn}/${t.subtasks.length}</span>` : ''}</button>`;
+  if (open) {
+    h += `<div class="cbody">${badges(t)}<div class="subs">${t.subtasks.map((s) => `
+      <label class="sub-i ${s.done ? 'dn' : ''}"><input type="checkbox" data-act="toggleSub" data-id="${t.id}" data-sid="${s.id}" ${s.done ? 'checked' : ''}><span>${esc(s.title)}</span></label>`).join('')}
+      ${isDone ? '' : `<label class="addrow small"><span aria-hidden="true">+</span><input data-add="sub" data-id="${t.id}" data-key="sub-${t.id}" placeholder="Új lépés…" enterkeyhint="done"></label>`}</div>
+      <div class="row" style="flex-wrap:wrap;gap:8px">${colMoveBtns(t)}<button class="movebtn gray" data-act="open" data-id="${t.id}">Részletek</button></div></div>`;
+  }
+  return h + '</div>';
+}
+
+function viewEdit() {
+  let h = '<div class="info">Szerkesztés mód: kategóriák és oszlopok átnevezése, sorrendje, felvétele. A feladatok most rejtve vannak.</div>';
+  h += '<div class="lbl" style="margin:16px 0 4px">Oszlopok</div>';
+  S.columns.forEach((c, i) => {
+    const n = S.tasks.filter((t) => t.where === 'current' && t.col === c.id).length;
+    const movable = !c.done;
+    h += `<div class="erow"><span class="nm">${esc(c.name)}</span><span class="n">${n}</span>
+      ${movable ? `<button class="eb" data-act="colUp" data-id="${c.id}" ${i === 0 ? 'disabled' : ''} aria-label="${esc(c.name)} feljebb">↑</button>` : ''}
+      <button class="eb" data-act="renameCol" data-id="${c.id}" aria-label="${esc(c.name)} átnevezése">${pen}</button>
+      ${movable && S.columns.filter((x) => !x.done).length > 1 ? `<button class="eb" data-act="delCol" data-id="${c.id}" aria-label="${esc(c.name)} törlése">✕</button>` : ''}</div>`;
+  });
+  h += '<button class="dashrow" data-act="addCol">+ Új oszlop</button>';
+  S.groups.forEach((g, gi) => {
+    const [ink] = groupColor(g.id);
+    h += `<div class="ghead" style="margin-top:22px"><span class="grp" style="color:${ink}">${esc(g.name)}</span><span class="row" style="gap:6px">
+      <button class="eb" data-act="groupUp" data-id="${g.id}" ${gi === 0 ? 'disabled' : ''} aria-label="${esc(g.name)} feljebb">↑</button>
+      <button class="eb" data-act="renameGroup" data-id="${g.id}" aria-label="${esc(g.name)} átnevezése">${pen}</button>
+      ${S.groups.length > 1 ? `<button class="eb" data-act="delGroup" data-id="${g.id}" aria-label="${esc(g.name)} törlése">✕</button>` : ''}</span></div>`;
+    const cats = catsOf(g.id);
+    cats.forEach((c, ci) => {
+      const n = S.tasks.filter((t) => t.catId === c.id).length;
+      h += `<div class="erow"><span class="nm">${esc(c.name)}</span><span class="n">${n}</span>
+        <button class="eb" data-act="catUp" data-id="${c.id}" ${ci === 0 ? 'disabled' : ''} aria-label="${esc(c.name)} feljebb">↑</button>
+        <button class="eb" data-act="renameCat" data-id="${c.id}" aria-label="${esc(c.name)} átnevezése">${pen}</button>
+        <button class="eb" data-act="delCat" data-id="${c.id}" aria-label="${esc(c.name)} törlése">✕</button></div>`;
+    });
+    h += `<button class="dashrow" data-act="addCat" data-group="${g.id}">+ Új kategória</button>`;
+  });
+  h += '<button class="dashrow" style="margin-top:18px;border-color:#CDB8EA;color:var(--lav)" data-act="addGroup">+ Új főkategória</button>';
+  h += '<p class="hint">A számok a kategóriában lévő összes feladatot mutatják (backlog, jövő hét, aktuális hét). Feladatot tartalmazó kategória nem törölhető.</p>';
+  return h;
+}
+
+function viewAddSheet() {
+  if (!S.categories.some((c) => c.id === ui.sheetCat)) ui.sheetCat = (ui.lastCat && S.categories.some((c) => c.id === ui.lastCat)) ? ui.lastCat : S.categories[0].id;
+  const wheres = [['backlog', 'Backlog'], ['next', 'Jövő hét'], ...S.columns.filter((c) => !c.done).map((c) => ['current:' + c.id, c.name])];
+  if (!wheres.some(([k]) => k === ui.sheetWhere)) ui.sheetWhere = 'current:' + (ui.col && ui.col !== doneCol() ? ui.col : firstCol());
+  let h = `<div class="overlay" data-act="closeSheet"><div class="sheet" role="dialog" aria-modal="true" aria-label="Új feladat" data-stop="1">
+    <span class="grab" aria-hidden="true"></span>
+    <div class="row between"><b style="font-size:19px">Új feladat</b><span class="sub">Enter után nyitva marad</span></div>
+    <label class="bigin"><span aria-hidden="true" style="color:var(--rose);font-weight:800;font-size:20px">+</span><input data-add="task" data-sheet="1" data-key="sheet-add" placeholder="Mit kell megcsinálni?" enterkeyhint="done"></label>
+    <div class="lbl">Kategória</div><div class="marks">`;
+  for (const g of S.groups) for (const c of catsOf(g.id)) {
+    const [ink, bg] = groupColor(g.id);
+    h += `<button class="chip ${ui.sheetCat === c.id ? 'on' : ''}" style="${ui.sheetCat === c.id ? '' : `background:${bg};color:${ink}`}" data-act="sheetCat" data-id="${c.id}" aria-pressed="${ui.sheetCat === c.id}">${esc(c.name)}</button>`;
+  }
+  h += '</div><div class="lbl">Hova</div><div class="marks">';
+  for (const [k, l] of wheres) h += `<button class="chip ${ui.sheetWhere === k ? 'on' : ''}" data-act="sheetWhere" data-v="${esc(k)}" aria-pressed="${ui.sheetWhere === k}">${esc(l)}</button>`;
+  h += '</div>';
+  if (ui.recent.length) h += `<div class="recent"><div class="lbl">Épp felvéve</div>${ui.recent.slice(0, 5).map((r) => `<div>✓ ${esc(r)}</div>`).join('')}</div>`;
+  h += '<div class="btns"><button class="btn" data-act="closeSheet">Bezár</button><button class="btn dark" data-act="sheetSubmit">Hozzáadás</button></div></div></div>';
+  return h;
 }
 
 function viewKanban() {
@@ -614,12 +741,15 @@ function render() {
   const views = { het: viewHet, terv: viewTerv, backlog: viewBacklog, archiv: viewArchiv, beall: viewBeall };
   let h = `<div class="app">${views[ui.view]()}</div>`;
   h += `<nav class="bottom" aria-label="Fő menü"><div class="in">${NAV.map(([k, l]) => `<button class="${ui.view === k ? 'on' : ''}" data-act="nav" data-v="${k}" aria-current="${ui.view === k ? 'page' : 'false'}"><i aria-hidden="true"></i>${l}</button>`).join('')}</div></nav>`;
+  if (ui.view === 'het' && !ui.edit && ui.mode !== 'kanban' && !ui.detail && !ui.addSheet) h += '<button class="fab" data-act="openSheet" aria-label="Új feladat">+</button>';
   const dt = ui.detail && task(ui.detail);
   if (dt) h += viewDetail(dt);
+  else if (ui.addSheet) h += viewAddSheet();
   const sheetScroll = document.querySelector('.sheet')?.scrollTop || 0;
   root.innerHTML = h;
   window.scrollTo(0, y);
   const sh = document.querySelector('.sheet'); if (sh) sh.scrollTop = sheetScroll;
+  if (sheetText) { const si = document.querySelector('[data-key="sheet-add"]'); if (si) si.value = sheetText; sheetText = ''; }
   if (ui.focus) {
     const el = document.querySelector(`[data-key="${CSS.escape(ui.focus)}"]`);
     if (el) { el.focus({ preventScroll: true }); if (el.value && el.setSelectionRange) el.setSelectionRange(el.value.length, el.value.length); }
@@ -672,8 +802,39 @@ const ACT = {
   toBacklog(el) { const t = task(el.dataset.id); t.where = 'backlog'; t.col = null; commit(); },
   open(el) { ui.detail = el.dataset.id; render(); },
   setMode(el) { ui.mode = el.dataset.v; try { localStorage.setItem(KEY + ':mode', ui.mode); } catch (e) {} render(); },
-  moveCol(el) { const t = task(el.dataset.id); t.col = el.dataset.to; commit(); },
+  moveCol(el) { const t = task(el.dataset.id); t.col = el.dataset.to; commit(); if (ui.mode !== 'kanban') toast(`${S.columns.find((c) => c.id === t.col).name}: ${t.title.slice(0, 40)}`); },
   nextCol(el) { const t = task(el.dataset.id); const i = S.columns.findIndex((c) => c.id === t.col); if (S.columns[i + 1]) { t.col = S.columns[i + 1].id; commit(); toast(`→ ${S.columns[i + 1].name}`); } },
+  toggleEdit() { ui.edit = !ui.edit; ui.openTask = null; ui.inlineAdd = null; render(); },
+  toggleOpen(el) { ui.openTask = ui.openTask === el.dataset.id ? null : el.dataset.id; render(); },
+  toggleCat(el) {
+    const id = el.dataset.id;
+    if (ui.collapsed.has(id)) ui.collapsed.delete(id); else ui.collapsed.add(id);
+    if (ui.inlineAdd === id) ui.inlineAdd = null;
+    try { localStorage.setItem(KEY + ':collapsed', JSON.stringify([...ui.collapsed])); } catch (e) {}
+    render();
+  },
+  quickAdd(el) {
+    const c = el.dataset.cat;
+    if (ui.inlineAdd === c) { ui.inlineAdd = null; render(); return; }
+    ui.inlineAdd = c; ui.focus = `add-current-${c}-${ui.col || ''}`; render();
+  },
+  showEmpty(el) { ui.showEmpty = el.dataset.group || null; render(); },
+  openSheet() { ui.addSheet = true; ui.recent = []; ui.sheetWhere = null; ui.focus = 'sheet-add'; render(); },
+  closeSheet(el, ev) {
+    if (el.classList.contains('overlay') && ev.target.closest('[data-stop]')) return;
+    ui.addSheet = false; render();
+  },
+  sheetCat(el) { ui.sheetCat = el.dataset.id; ui.lastCat = el.dataset.id; ui.focus = 'sheet-add'; keepSheetText(); render(); },
+  sheetWhere(el) { ui.sheetWhere = el.dataset.v; ui.focus = 'sheet-add'; keepSheetText(); render(); },
+  sheetSubmit() { const el = document.querySelector('[data-key="sheet-add"]'); if (el && el.value.trim()) submitAdd(el); else ui.focus = 'sheet-add', render(); },
+  renameCol(el) { const c = S.columns.find((x) => x.id === el.dataset.id); const v = ask('Oszlop új neve:', c.name); if (v) { c.name = v; commit(); } },
+  catUp(el) {
+    const c = S.categories.find((x) => x.id === el.dataset.id);
+    const sib = catsOf(c.groupId); const k = sib.indexOf(c); if (k < 1) return;
+    const i = S.categories.indexOf(c), j = S.categories.indexOf(sib[k - 1]);
+    [S.categories[i], S.categories[j]] = [S.categories[j], S.categories[i]]; commit();
+  },
+  groupUp(el) { const i = S.groups.findIndex((g) => g.id === el.dataset.id); if (i > 0) { [S.groups[i - 1], S.groups[i]] = [S.groups[i], S.groups[i - 1]]; commit(); } },
   openSub(el) { ui.subOpen = el.dataset.id; ui.focus = 'sub-' + el.dataset.id; render(); },
   closeDetail(el, ev) {
     if (el.classList.contains('overlay') && ev.target.closest('[data-stop]')) return;
@@ -741,7 +902,7 @@ document.addEventListener('click', (ev) => {
   if (!el) return;
   const act = el.dataset.act;
   if (el.tagName === 'INPUT' && el.type === 'checkbox') return; // a 'change' kezeli
-  if (act === 'closeDetail' && el.classList.contains('overlay') && ev.target !== el) return;
+  if ((act === 'closeDetail' || act === 'closeSheet') && el.classList.contains('overlay') && ev.target !== el) return;
   if (ACT[act]) { ev.preventDefault(); ACT[act](el, ev); }
 });
 document.addEventListener('change', (ev) => {
@@ -775,6 +936,8 @@ document.addEventListener('change', (ev) => {
 document.addEventListener('input', (ev) => {
   if (ev.target.dataset.bind === 'search') { ui.search = ev.target.value; ui.focus = 'search'; render(); }
 });
+let sheetText = '';
+function keepSheetText() { const el = document.querySelector('[data-key="sheet-add"]'); sheetText = el ? el.value : ''; }
 function submitAdd(el, text) {
   text = (text ?? el.value).trim();
   if (!text) return;
@@ -782,7 +945,13 @@ function submitAdd(el, text) {
   if (kind === 'task') {
     let cat = el.dataset.cat;
     if (el.dataset.catsel) { cat = el.parentElement.querySelector('[data-role=catsel]').value; ui.lastCat = cat; }
-    addTasks(text, cat, el.dataset.where, el.dataset.col || null);
+    if (el.dataset.sheet) {
+      cat = ui.sheetCat; ui.lastCat = cat;
+      const w = ui.sheetWhere || 'backlog';
+      addTasks(text, cat, w.startsWith('current:') ? 'current' : w, w.startsWith('current:') ? w.slice(8) : null);
+      ui.recent.unshift(...text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).reverse());
+      sheetText = '';
+    } else addTasks(text, cat, el.dataset.where, el.dataset.col || null);
   }
   else if (kind === 'sub') {
     const t = task(el.dataset.id);
@@ -801,7 +970,7 @@ function submitAdd(el, text) {
 document.addEventListener('keydown', (ev) => {
   const el = ev.target;
   if (ev.key === 'Enter' && el.dataset && el.dataset.add) { ev.preventDefault(); submitAdd(el); }
-  if (ev.key === 'Escape' && ui.detail) { ui.detail = null; render(); }
+  if (ev.key === 'Escape' && (ui.detail || ui.addSheet)) { ui.detail = null; ui.addSheet = false; render(); }
 });
 document.addEventListener('paste', (ev) => {
   const el = ev.target;
