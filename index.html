@@ -84,6 +84,17 @@ h2{margin:18px 0 8px;font-size:18px;font-weight:800}
 .cnt{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;padding-top:4px}
 .subs{margin:6px 0 0 12px;padding-left:22px;border-left:2px solid #F8E3EA;display:flex;flex-direction:column}
 .sub-i{display:flex;gap:10px;align-items:center;min-height:34px;padding:3px 0;font-size:14.5px;line-height:1.3}
+.movebtn{border:0;margin-top:6px;min-height:30px;padding:0 12px;border-radius:999px;background:var(--butter);color:var(--butter-ink);font-size:12.5px;font-weight:800}
+.kanban{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:4px -16px 0;padding:4px 16px 12px;align-items:flex-start}
+.kcol{flex:0 0 82%;max-width:320px;scroll-snap-align:start;background:var(--rose-4);border-radius:20px;padding:10px}
+.kcol.k1{background:var(--butter)}
+.kcol.kdone{background:var(--mint)}
+.khead{display:flex;justify-content:space-between;align-items:center;padding:2px 4px 10px;font-size:15px}
+.khead span{font-size:13px;font-weight:800;background:#fff;border-radius:999px;padding:2px 9px}
+.kcard{padding:10px}
+.kcard .ttl{display:block;width:100%}
+.kmove{border:0;min-height:36px;min-width:44px;padding:0 12px;border-radius:999px;background:var(--bg);color:var(--ink);font-size:13px;font-weight:800}
+.kaddcol{flex:0 0 130px;min-height:80px;border:2px dashed #E7A9BE;background:transparent;color:var(--rose);font-weight:800;font-size:14px}
 .addstep{border:0;background:transparent;color:var(--rose);font-size:12.5px;font-weight:800;padding:6px 0 0;min-height:28px}
 .sub-i input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--rose-2);flex:none}
 .sub-i.dn span{text-decoration:line-through;color:var(--muted)}
@@ -178,7 +189,7 @@ function blankState() {
 }
 
 let S = load();
-const ui = { view: 'het', col: null, day: null, filter: 'all', detail: null, focus: null, search: '' };
+const ui = { mode: (() => { try { return localStorage.getItem('hetiTervezo:v1:mode') || 'list'; } catch (e) { return 'list'; } })(), view: 'het', col: null, day: null, filter: 'all', detail: null, focus: null, search: '' };
 
 function load() {
   try {
@@ -325,11 +336,17 @@ function taskCard(t, opts = {}) {
   }
   return `<div class="card ${t.urgent ? 'urgent' : ''}">
     <div class="tline">${circle}
-      <div style="flex:1;min-width:0"><button class="ttl ${isDone ? 'done-t' : ''}" data-act="open" data-id="${t.id}">${esc(t.title)}</button>${badges(t)}${opts.showAddSub && !subOpen ? `<button class="addstep" data-act="openSub" data-id="${t.id}">+ lépés</button>` : ''}</div>
+      <div style="flex:1;min-width:0"><button class="ttl ${isDone ? 'done-t' : ''}" data-act="open" data-id="${t.id}">${esc(t.title)}</button>${badges(t)}<div class="row" style="gap:12px;flex-wrap:wrap">${!opts.planBtn && t.where === 'current' && !isDone ? nextColBtn(t) : ''}${opts.showAddSub && !subOpen ? `<button class="addstep" data-act="openSub" data-id="${t.id}">+ lépés</button>` : ''}</div></div>
       ${right}
     </div>${subs}</div>`;
 }
 
+function nextColBtn(t) {
+  const i = S.columns.findIndex((c) => c.id === t.col);
+  const nx = S.columns[i + 1];
+  if (!nx) return '';
+  return `<button class="movebtn" data-act="nextCol" data-id="${t.id}">→ ${esc(nx.name)}</button>`;
+}
 function addRow(kind, catId, where, col, label = 'Új feladat…') {
   const key = `add-${where}-${catId}-${col || ''}`;
   return `<label class="addrow"><span aria-hidden="true">+</span><input data-add="task" data-cat="${catId}" data-where="${where}" data-col="${col || ''}" data-key="${key}" placeholder="${label}" enterkeyhint="done"></label>`;
@@ -384,6 +401,8 @@ function viewHet() {
   }
   h += `<label class="addrow small"><span aria-hidden="true">+</span><input data-add="event" data-key="ev-${ui.day}" placeholder="Időpont, pl. 14:30 Fogorvos" enterkeyhint="done"></label>
     <label class="hint" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-bind="evRepeat" ${ui.evRepeat ? 'checked' : ''} style="width:18px;height:18px;accent-color:#EE8FAE;margin:0"> minden ${DAYLONG[sd.getDay()]} ismétlődjön</label></div></section>`;
+  h += `<div class="seg" style="justify-content:flex-start;margin:12px 0 4px"><button class="chip ${ui.mode !== 'kanban' ? 'on' : 'lav'}" data-act="setMode" data-v="list">Lista</button><button class="chip ${ui.mode === 'kanban' ? 'on' : 'lav'}" data-act="setMode" data-v="kanban">Kanban</button></div>`;
+  if (ui.mode === 'kanban') return h + viewKanban() + '</main>';
   // oszlopok
   h += '<nav class="tabs" aria-label="Oszlopok">';
   S.columns.forEach((c, i) => {
@@ -404,6 +423,36 @@ function viewHet() {
   }
   if (!isDoneCol) h += '<div style="margin-top:20px"><button class="chip dash" data-act="addGroup">+ Új főkategória</button></div>';
   return h + '</main>';
+}
+
+function viewKanban() {
+  const selCat = ui.lastCat && S.categories.some((c) => c.id === ui.lastCat) ? ui.lastCat : S.categories[0].id;
+  const catOpts = (sel) => S.categories.map((c) => `<option value="${c.id}" ${c.id === sel ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+  let h = '<div class="kanban">';
+  S.columns.forEach((col, i) => {
+    const ts = S.tasks.filter((t) => t.where === 'current' && t.col === col.id).sort((a, b) => S.categories.findIndex((c) => c.id === a.catId) - S.categories.findIndex((c) => c.id === b.catId) || sortTasks(a, b));
+    h += `<section class="kcol ${col.done ? 'kdone' : i === 1 ? 'k1' : ''}" aria-label="${esc(col.name)}"><div class="khead"><b>${esc(col.name)}</b><span>${ts.length}</span></div><div class="list">`;
+    for (const t of ts) {
+      const c = S.categories.find((x) => x.id === t.catId) || {};
+      const [ink, bg] = groupColor(c.groupId);
+      const dn = t.subtasks.filter((x) => x.done).length;
+      const prev = S.columns[i - 1], next = S.columns[i + 1];
+      h += `<div class="card kcard ${t.urgent ? 'urgent' : ''}">
+        <span class="badge" style="background:${bg};color:${ink}">${esc(c.name || '')}</span>
+        <button class="ttl ${col.done ? 'done-t' : ''}" style="font-size:14.5px;margin-top:4px" data-act="open" data-id="${t.id}">${esc(t.title)}</button>
+        ${badges(t)}${t.subtasks.length ? `<div class="cnt">${dn} / ${t.subtasks.length} lépés</div>` : ''}
+        <div class="row between" style="margin-top:6px">
+          ${prev ? `<button class="kmove" data-act="moveCol" data-id="${t.id}" data-to="${prev.id}" aria-label="Vissza ide: ${esc(prev.name)}">←</button>` : '<span></span>'}
+          ${next ? `<button class="kmove" data-act="moveCol" data-id="${t.id}" data-to="${next.id}" aria-label="Tovább ide: ${esc(next.name)}">→ ${esc(next.name)}</button>` : ''}
+        </div></div>`;
+    }
+    if (!ts.length) h += '<p class="empty">Üres</p>';
+    if (!col.done) h += `<div class="addrow" style="flex-wrap:wrap;padding:6px 10px;gap:6px"><span aria-hidden="true">+</span><input data-add="task" data-catsel="1" data-where="current" data-col="${col.id}" data-key="kadd-${col.id}" placeholder="Új feladat…" enterkeyhint="done">
+      <select data-role="catsel" aria-label="Kategória" style="width:100%;border:0;background:var(--rose-4);color:#8E2A52;border-radius:10px;padding:6px;font-size:14px;font-weight:800">${catOpts(selCat)}</select></div>`;
+    h += '</div></section>';
+  });
+  h += '<button class="kcol kaddcol" data-act="addCol" aria-label="Új oszlop">+ Új oszlop</button></div>';
+  return h;
 }
 
 function sortTasks(a, b) {
@@ -622,6 +671,9 @@ const ACT = {
   toNext(el) { const t = task(el.dataset.id); t.where = 'next'; t.col = null; commit(); },
   toBacklog(el) { const t = task(el.dataset.id); t.where = 'backlog'; t.col = null; commit(); },
   open(el) { ui.detail = el.dataset.id; render(); },
+  setMode(el) { ui.mode = el.dataset.v; try { localStorage.setItem(KEY + ':mode', ui.mode); } catch (e) {} render(); },
+  moveCol(el) { const t = task(el.dataset.id); t.col = el.dataset.to; commit(); },
+  nextCol(el) { const t = task(el.dataset.id); const i = S.columns.findIndex((c) => c.id === t.col); if (S.columns[i + 1]) { t.col = S.columns[i + 1].id; commit(); toast(`→ ${S.columns[i + 1].name}`); } },
   openSub(el) { ui.subOpen = el.dataset.id; ui.focus = 'sub-' + el.dataset.id; render(); },
   closeDetail(el, ev) {
     if (el.classList.contains('overlay') && ev.target.closest('[data-stop]')) return;
