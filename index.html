@@ -137,6 +137,8 @@ nav.bottom button.on i{background:var(--rose-2)}
 .switch i{width:24px;height:24px;border-radius:999px;background:#fff}
 .switch.on{background:var(--rose-2);justify-content:flex-end}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn.sm{min-height:38px;font-size:13.5px;padding:0 16px}
+.btns.subb{justify-content:flex-end;margin:6px 0 4px}
 .btn{flex:1;min-height:50px;border:0;border-radius:999px;background:#fff;color:#5E2A43;font-size:15px;font-weight:800;padding:0 16px}
 .btn.dark{background:var(--accent);color:#fff}
 .btn.warn{background:#FCE4E4;color:#8E1F1F}
@@ -463,7 +465,7 @@ function taskCard(t, opts = {}) {
   if (opts.subs !== false && (t.subtasks.length || subOpen)) {
     subs = `<div class="subs">${t.subtasks.map((s) => `
       <label class="sub-i ${s.done ? 'dn' : ''}"><input type="checkbox" data-act="toggleSub" data-id="${t.id}" data-sid="${s.id}" ${s.done ? 'checked' : ''}><span>${esc(s.title)}</span></label>`).join('')}
-      ${subOpen ? `<label class="addrow small"><span aria-hidden="true">+</span><input data-add="sub" data-id="${t.id}" data-key="sub-${t.id}" placeholder="Új lépés…" enterkeyhint="done"></label>` : ''}
+      ${subOpen ? `<label class="addrow small"><span aria-hidden="true">+</span><input data-add="sub" data-id="${t.id}" data-key="sub-${t.id}" placeholder="Új lépés…" enterkeyhint="done"></label><div class="btns subb"><button class="btn sm" data-act="subCancel" data-key="sub-${t.id}">Mégsem</button><button class="btn dark sm" data-act="subSave" data-key="sub-${t.id}">Mentés</button></div>` : ''}
     </div>`;
   }
   return `<div class="card ${t.urgent ? 'urgent' : ''}">
@@ -533,7 +535,7 @@ function viewHet() {
   const closeD = new Date(S.weekEnd);
   let h = `<header class="top"><div class="row between" style="gap:6px;flex-wrap:wrap"><span class="pill big">${esc(weekLabel(S.weekEnd))}</span>
     <span class="pill big">Zárás: ${DAYLONG[closeD.getDay()].slice(0, 3)}. ${esc(S.settings.closeTime)}</span></div>
-    <div class="row between"><h1>Eseménynaptár</h1><button class="editbtn ${ui.edit ? 'on' : ''}" data-act="toggleEdit" aria-pressed="${!!ui.edit}">${pen} ${ui.edit ? 'Kész' : 'Szerkesztés'}</button></div></header><main>`;
+    <div class="row between"><h1>Eseménynaptár</h1><button class="editbtn ${ui.edit ? 'on' : ''}" data-act="toggleEdit" aria-pressed="${!!ui.edit}">${pen} ${ui.edit ? 'Mentés' : 'Szerkesztés'}</button></div></header><main>`;
   // naptár
   h += '<section aria-label="Naptár"><div class="days">';
   for (const d of days) {
@@ -691,8 +693,8 @@ function compactCard(t) {
   if (open) {
     h += `<div class="cbody">${badges(t)}<div class="subs">${t.subtasks.map((s) => `
       <label class="sub-i ${s.done ? 'dn' : ''}"><input type="checkbox" data-act="toggleSub" data-id="${t.id}" data-sid="${s.id}" ${s.done ? 'checked' : ''}><span>${esc(s.title)}</span></label>`).join('')}
-      ${isDone ? '' : `<label class="addrow small"><span aria-hidden="true">+</span><input data-add="sub" data-id="${t.id}" data-key="sub-${t.id}" placeholder="Új lépés…" enterkeyhint="done"></label>`}</div>
-      <div class="row" style="flex-wrap:wrap;gap:8px">${t.where === 'current' ? colMoveBtns(t) : t.where === 'backlog' ? `<button class="movebtn" data-act="toNext" data-id="${t.id}">→ Jövő hétre</button>` : `<button class="movebtn back" data-act="toBacklog" data-id="${t.id}">← Backlogba</button>`}<button class="movebtn gray" data-act="open" data-id="${t.id}">Részletek</button></div></div>`;
+      ${isDone ? '' : `<label class="addrow small"><span aria-hidden="true">+</span><input data-add="sub" data-id="${t.id}" data-key="sub-${t.id}" placeholder="Új lépés…" enterkeyhint="done"></label><div class="btns subb"><button class="btn sm" data-act="subCancel" data-key="sub-${t.id}">Mégsem</button><button class="btn dark sm" data-act="subSave" data-key="sub-${t.id}">Mentés</button></div>`}</div>
+      <div class="row" style="flex-wrap:wrap;gap:8px">${t.where === 'current' ? colMoveBtns(t) : t.where === 'backlog' ? `<button class="movebtn" data-act="toNext" data-id="${t.id}">→ Jövő hétre</button>` : `<button class="movebtn back" data-act="toBacklog" data-id="${t.id}">← Backlogba</button>`}<button class="movebtn gray" data-act="open" data-id="${t.id}">✎ Szerkesztés</button></div></div>`;
   }
   return h + '</div>';
 }
@@ -975,9 +977,9 @@ function viewSync() {
 
 function viewDetail(t) {
   const cols = S.columns;
-  let h = `<div class="overlay" data-act="closeDetail"><div class="sheet" role="dialog" aria-modal="true" aria-label="Feladat részletei" data-stop="1">
+  let h = `<div class="overlay" data-act="closeDetail"><div class="sheet" role="dialog" aria-modal="true" aria-label="Feladat szerkesztése" data-stop="1">
     <span class="grab" aria-hidden="true"></span>
-    <textarea class="title" rows="2" data-bind="tTitle" aria-label="Feladat címe">${esc(t.title)}</textarea>
+    <label class="sub" style="display:block;margin:0 2px 4px;font-weight:700">Feladat neve (koppints rá a módosításhoz)</label><textarea class="title" rows="2" data-bind="tTitle" aria-label="Feladat címe">${esc(t.title)}</textarea>
     <div class="section"><div class="field">Kategória<select data-bind="tCat">${S.groups.map((g) => `<optgroup label="${esc(g.name)}">${catsOf(g.id).map((c) => `<option value="${c.id}" ${c.id === t.catId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</optgroup>`).join('')}</select></div>
     <div class="field">Hol van<select data-bind="tWhere">
       <option value="backlog" ${t.where === 'backlog' ? 'selected' : ''}>Backlog</option>
@@ -987,7 +989,7 @@ function viewDetail(t) {
       ${t.subtasks.map((s) => `<div class="sub-i ${s.done ? 'dn' : ''}"><input type="checkbox" data-act="toggleSub" data-id="${t.id}" data-sid="${s.id}" ${s.done ? 'checked' : ''} aria-label="${esc(s.title)}">
         <input data-bind="subTitle" data-id="${t.id}" data-sid="${s.id}" value="${esc(s.title)}" style="flex:1;min-width:0;border:0;font-size:16px;background:transparent;${s.done ? 'text-decoration:line-through;color:#7A5468' : ''}">
         <button class="catname" style="border:0" data-act="delSub" data-id="${t.id}" data-sid="${s.id}" aria-label="Lépés törlése">✕</button></div>`).join('')}
-      <label class="addrow small"><span aria-hidden="true">+</span><input data-add="sub" data-id="${t.id}" data-key="dsub-${t.id}" placeholder="Új lépés…" enterkeyhint="done"></label></div>
+      <label class="addrow small"><span aria-hidden="true">+</span><input data-add="sub" data-id="${t.id}" data-key="dsub-${t.id}" placeholder="Új lépés…" enterkeyhint="done"></label><div class="btns subb"><button class="btn sm" data-act="subCancel" data-key="dsub-${t.id}">Mégsem</button><button class="btn dark sm" data-act="subSave" data-key="dsub-${t.id}">Mentés</button></div></div>
     <div class="section">
       <div class="field">Sürgős<button class="switch ${t.urgent ? 'on' : ''}" data-act="toggleUrgent" aria-pressed="${t.urgent}" aria-label="Sürgős"><i></i></button></div>
       <div class="field">Ismétlődés<div class="seg"><button class="chip ${t.repeat !== 'weekly' ? 'on' : 'lav'}" data-act="setRepeat" data-v="none">Nincs</button><button class="chip ${t.repeat === 'weekly' ? 'on' : 'lav'}" data-act="setRepeat" data-v="weekly">Hetente</button></div></div>
@@ -996,7 +998,7 @@ function viewDetail(t) {
       <div class="field" style="flex-direction:column;align-items:stretch;padding:10px 0">Megjegyzés<textarea data-bind="tNote">${esc(t.note)}</textarea></div>
       <div class="field"><span>Felvéve</span><span class="sub">${esc(fmtDay(new Date(t.createdAt)))}${t.carried ? ` · áthozva ${t.carried}×` : ''}</span></div>
     </div>
-    <div class="btns"><button class="btn warn" data-act="delTask" data-id="${t.id}">Törlés</button><button class="btn dark" data-act="closeDetail">Kész</button></div>
+    <div class="btns"><button class="btn warn" data-act="delTask" data-id="${t.id}">Törlés</button><button class="btn" data-act="detailCancel">Mégsem</button><button class="btn dark" data-act="detailSave">Mentés</button></div>
   </div></div>`;
   return h;
 }
@@ -1200,7 +1202,11 @@ const ACT = {
   delSub(el) { const t = task(el.dataset.id); t.subtasks = t.subtasks.filter((x) => x.id !== el.dataset.sid); commit(); },
   toNext(el) { const t = task(el.dataset.id); t.where = 'next'; t.col = null; commit(); },
   toBacklog(el) { const t = task(el.dataset.id); t.where = 'backlog'; t.col = null; commit(); },
-  open(el) { ui.detail = el.dataset.id; render(); },
+  open(el) { ui.detail = el.dataset.id; ui.detailSnap = JSON.stringify(task(el.dataset.id)); render(); },
+  detailSave() { flushSub('dsub-' + ui.detail); ui.detail = null; ui.detailSnap = null; commit(); toast('Mentve.'); },
+  detailCancel() { const t = task(ui.detail); if (t && ui.detailSnap) { const o = JSON.parse(ui.detailSnap); Object.keys(t).forEach((k) => delete t[k]); Object.assign(t, o); } ui.detail = null; ui.detailSnap = null; commit(); },
+  subSave(el) { const inp = document.querySelector(`input[data-key="${CSS.escape(el.dataset.key)}"]`); if (!inp || !inp.value.trim()) { toast('Írd be az új lépést.'); if (inp) inp.focus(); return; } submitAdd(inp); toast('Lépés hozzáadva.'); },
+  subCancel(el) { const inp = document.querySelector(`input[data-key="${CSS.escape(el.dataset.key)}"]`); if (inp) inp.value = ''; ui.subOpen = null; ui.focus = null; render(); },
   setMode(el) { ui.mode = el.dataset.v; if (ui.mode === 'kanban') tryLandscape(); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); try { localStorage.setItem(KEY + ':mode', ui.mode); } catch (e) {} render(); },
   moveCol(el) { const t = task(el.dataset.id); t.col = el.dataset.to; commit(); if (ui.mode !== 'kanban') toast(`${S.columns.find((c) => c.id === t.col).name}: ${t.title.slice(0, 40)}`); },
   nextCol(el) { const t = task(el.dataset.id); const i = S.columns.findIndex((c) => c.id === t.col); if (S.columns[i + 1]) { t.col = S.columns[i + 1].id; commit(); toast(`→ ${S.columns[i + 1].name}`); } },
@@ -1242,7 +1248,7 @@ const ACT = {
   openSub(el) { ui.subOpen = el.dataset.id; ui.focus = 'sub-' + el.dataset.id; render(); },
   closeDetail(el, ev) {
     if (el.classList.contains('overlay') && ev.target.closest('[data-stop]')) return;
-    ui.detail = null; render();
+    flushSub('dsub-' + ui.detail); ui.detail = null; ui.detailSnap = null; commit();
   },
   toggleUrgent() { const t = task(ui.detail); t.urgent = !t.urgent; commit(); },
   setRepeat(el) { const t = task(ui.detail); t.repeat = el.dataset.v; commit(); },
@@ -1340,13 +1346,13 @@ document.addEventListener('change', (ev) => {
       if (b === 'evTitle') { if (v.trim()) e.title = v.trim(); } else e[b === 'evStart' ? 'time' : 'end'] = v;
       break;
     }
-    case 'tTitle': if (v.trim()) t.title = v.trim(); break;
+    case 'tTitle': if (v.trim()) t.title = v.trim(); save(); return;
     case 'tCat': t.catId = v; break;
     case 'tWhere': if (v.startsWith('current:')) { t.where = 'current'; t.col = v.slice(8); } else { t.where = v; t.col = null; } break;
-    case 'tDue': t.due = v; break;
-    case 'tEst': t.est = v; break;
-    case 'tNote': t.note = v; break;
-    case 'subTitle': { const s = task(el.dataset.id).subtasks.find((x) => x.id === el.dataset.sid); if (v.trim()) s.title = v.trim(); break; }
+    case 'tDue': t.due = v; save(); return;
+    case 'tEst': t.est = v; save(); return;
+    case 'tNote': t.note = v; save(); return;
+    case 'subTitle': { const s = task(el.dataset.id).subtasks.find((x) => x.id === el.dataset.sid); if (v.trim()) s.title = v.trim(); save(); return; }
     default: return;
   }
   commit();
@@ -1356,6 +1362,7 @@ document.addEventListener('input', (ev) => {
 });
 let sheetText = '';
 function keepSheetText() { const el = document.querySelector('[data-key="sheet-add"]'); sheetText = el ? el.value : ''; }
+function flushSub(key) { const inp = document.querySelector(`input[data-key="${CSS.escape(key)}"]`); if (inp && inp.value.trim()) { const t = task(inp.dataset.id); for (const line of inp.value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)) t.subtasks.push({ id: uid(), title: line, done: false }); inp.value = ''; } }
 function submitAdd(el, text) {
   text = (text ?? el.value).trim();
   if (!text) return;
