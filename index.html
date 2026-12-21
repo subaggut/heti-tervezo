@@ -53,6 +53,10 @@ h2{margin:18px 0 8px;font-size:18px;font-weight:800}
 .ev.done .x{text-decoration:line-through;color:var(--muted)}
 .marks{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .chip{border:0;min-height:36px;padding:0 13px;border-radius:999px;background:var(--rose-4);color:#8E2A52;font-size:13px;font-weight:800;white-space:nowrap}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+.themecard{border:2px solid var(--line);background:#FFFFFF;border-radius:16px;padding:12px;font-size:14px;font-weight:800;color:var(--ink);display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.themecard.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--rose-4)}
+.themecard .sw{display:flex;gap:4px}.themecard .sw i{width:22px;height:22px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.06)}
 .chip.on{background:var(--accent);color:#fff}
 .chip.dash{background:transparent;border:2px dashed #E7A9BE;color:var(--rose)}
 .chip.lav{background:var(--lav-3);color:#2F6B50}
@@ -286,7 +290,7 @@ function blankState() {
   return {
     version: 1,
     initialized: false,
-    settings: { closeDay: 0, closeTime: '22:00', hoursEnabled: false, capacity: 20, dayMarks: [], dateFmt: 'short' },
+    settings: { closeDay: 0, closeTime: '22:00', hoursEnabled: false, capacity: 20, dayMarks: [], dateFmt: 'short', theme: 'rose' },
     groups: [{ id: g1, name: 'Munka' }, { id: g2, name: 'Magánélet' }],
     categories: [{ id: uid(), groupId: g1, name: 'Általános' }, { id: uid(), groupId: g2, name: 'Általános' }],
     columns: [{ id: 'kijelolve', name: 'Beütemezve' }, { id: 'folyamatban', name: 'Folyamatban' }, { id: 'kesz', name: 'Elvégezve', done: true }],
@@ -505,6 +509,7 @@ function touchSoft() {
   }
 }
 const SECS = {
+  tema: (o) => ({ theme: o.settings.theme || 'rose' }),
   zaras: (o) => ({ closeDay: o.settings.closeDay, closeTime: o.settings.closeTime, dateFmt: o.settings.dateFmt || 'short' }),
   ora: (o) => ({ hoursEnabled: o.settings.hoursEnabled, capacity: o.settings.capacity }),
   jel: (o) => ({ dayMarks: o.settings.dayMarks }),
@@ -920,6 +925,9 @@ function viewBeall() {
   if (!ui.draft) cloneDraft();
   const D = ui.draft, st = D.settings;
   let h = '<header class="top"><h1>Beállítások</h1></header><main>';
+  const th = st.theme || 'rose';
+  h += `<h2>Téma</h2><div class="section"><div class="themes">${THEMES.map(([k, l, cols]) => `<button class="themecard ${th === k ? 'on' : ''}" data-act="setTheme" data-v="${k}" aria-pressed="${th === k}"><span class="sw">${cols.map((c) => `<i style="background:${rgb(c)}"></i>`).join('')}</span>${l}</button>`).join('')}</div></div>
+    <p class="hint">A téma csak a színeket változtatja meg, a feladatokat és a beállításokat nem érinti.</p>${secBtns('tema')}`;
   h += `<h2>Heti zárás</h2><div class="section">
     <div class="field">Nap<select data-bind="closeDay">${DAYLONG.map((d, i) => `<option value="${i}" ${st.closeDay === i ? 'selected' : ''}>${d}</option>`).join('')}</select></div>
     <div class="field">Időpont<input type="time" data-bind="closeTime" value="${esc(st.closeTime)}"></div>
@@ -1002,10 +1010,32 @@ function viewWelcome() {
 }
 
 const NAV = [['het', 'Hét'], ['terv', 'Tervezés'], ['backlog', 'Backlog'], ['archiv', 'Archívum'], ['beall', 'Beállítás']];
+const THEMES = [['rose', 'Rózsaszín púder', ['#FFE0E9', '#EE8FAE', '#FFF1C9', '#D9F2E6']], ['teal', 'Kékeszöld púder', ['#DDF2EF', '#7CC6C0', '#E3F1FA', '#DFF3EA']]];
+const TEAL = {
+  FFF6F8: 'F2FAF9', FFF0F4: 'E8F6F4', '3D2233': '1F3B3D', '7A5468': '5A7A7C', '5E2A43': '24504F', '8E2A52': '2C6E6C', A0315A: '2C6E6C',
+  EE8FAE: '7CC6C0', F7C6D5: 'BFE6E2', FFE0E9: 'DDF2EF', F6DCE4: 'D3ECE8', F3D9E1: 'D3ECE8', F8E3EA: 'DDF2EF', E9D3DC: 'CFE3E1',
+  E7A9BE: 'A8D8D2', EDBFCE: 'B5DED9', E7BFCD: 'B5DED9', C4A9B6: '9DB8B6', B39AA8: '93ADAB', B97E95: '7FA3A1', D6578A: '3C8C8A',
+  '9A2350': '2C6E6C', EBA3BB: '8FCFC8', B5567B: '3C8C8A',
+  FFF1C9: 'E3F1FA', FFF3CF: 'E3F1FA', '7A5A10': '2F5D7A', '5C4510': '2F5D7A', E9C873: 'A9CFE6',
+  D9F2E6: 'DFF3EA', E2F4EC: 'DFF3EA', E6F4EC: 'E4F4EE', '1F5A40': '2F6B57', '2F6B50': '2F6B57', '3E7A5E': '2F6B57', '9FD3B7': 'A9D8BE', A9D8BE: 'A9D8BE'
+};
+const TEAL_RE = new RegExp('#(' + Object.keys(TEAL).join('|') + ')\\b', 'gi');
+let BASE_CSS = null, LAST_THEME = null;
+function rgb(h) { const n = parseInt(h.slice(1), 16); return `rgb(${n >> 16},${(n >> 8) & 255},${n & 255})`; }
+function curTheme() { return (S.settings && S.settings.theme) || 'rose'; }
+function themed(html) { return curTheme() === 'teal' ? html.replace(TEAL_RE, (m, h) => '#' + TEAL[h.toUpperCase()]) : html; }
+function applyTheme() {
+  const st = document.querySelector('style');
+  if (BASE_CSS === null) BASE_CSS = st.textContent;
+  if (LAST_THEME === curTheme()) return; LAST_THEME = curTheme();
+  st.textContent = themed(BASE_CSS);
+  const meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.content = curTheme() === 'teal' ? '#F2FAF9' : '#FFF6F8';
+}
 function render() {
+  applyTheme();
   const root = document.getElementById('root');
   const y = window.scrollY;
-  if (!S.initialized) { root.innerHTML = viewWelcome(); return; }
+  if (!S.initialized) { root.innerHTML = themed(viewWelcome()); return; }
   const views = { het: viewHet, terv: viewTerv, backlog: viewBacklog, archiv: viewArchiv, beall: viewBeall };
   let h = `<div class="app">${views[ui.view]()}</div>`;
   h += `<nav class="bottom" aria-label="Fő menü"><div class="in">${NAV.map(([k, l]) => `<button class="${ui.view === k ? 'on' : ''}" data-act="nav" data-v="${k}" aria-current="${ui.view === k ? 'page' : 'false'}"><i aria-hidden="true"></i>${l}</button>`).join('')}</div></nav>`;
@@ -1015,7 +1045,7 @@ function render() {
   else if (ui.addSheet) h += viewAddSheet();
   else if (ui.syncSheet) h += viewSync();
   const sheetScroll = document.querySelector('.sheet')?.scrollTop || 0;
-  root.innerHTML = h;
+  root.innerHTML = themed(h);
   document.body.classList.toggle('wide', ui.view === 'het' && ui.mode === 'kanban' && !ui.edit);
   window.scrollTo(0, y);
   const sh = document.querySelector('.sheet'); if (sh) sh.scrollTop = sheetScroll;
@@ -1105,11 +1135,13 @@ const ACT = {
     if (!secDirty(k)) return toast('Nincs mentendő módosítás.');
     const cp = (x) => JSON.parse(JSON.stringify(x));
     if (k === 'zaras') { const ch = d.settings.closeDay !== S.settings.closeDay || d.settings.closeTime !== S.settings.closeTime; Object.assign(S.settings, cp(SECS.zaras(d))); if (ch) S.weekEnd = closeMomentOnOrAfter(Date.now()); }
-    else if (k === 'ora' || k === 'jel') Object.assign(S.settings, cp(SECS[k](d)));
+    else if (k === 'ora' || k === 'jel' || k === 'tema') Object.assign(S.settings, cp(SECS[k](d)));
     else if (k === 'osz') { S.columns = cp(d.columns); const ids = new Set(S.columns.map((c) => c.id)); S.tasks.forEach((t) => { if (t.where === 'current' && !ids.has(t.col)) t.col = firstCol(); }); }
     else if (k === 'kat') { S.groups = cp(d.groups); S.categories = cp(d.categories); }
+    if (k === 'tema') applyTheme();
     commit(); toast('Mentve.');
   },
+  setTheme(el) { ui.draft.settings.theme = el.dataset.v; render(); },
   secCancel(el) {
     const k = el.dataset.k, d = ui.draft; if (!d) return;
     const cp = (x) => JSON.parse(JSON.stringify(x));
@@ -1402,6 +1434,7 @@ document.getElementById('icsIn').addEventListener('change', async (ev) => {
 });
 
 /* ---------- indítás ---------- */
+applyTheme();
 if (S.initialized) { const n = runCloses(); if (n) setTimeout(() => toast(`${n} hét lezárva, az új hét elindult.`), 300); save(); }
 render();
 setInterval(() => { if (S.initialized && Date.now() >= S.weekEnd) { const n = runCloses(); if (n) { commit(); toast('A hét lezárult, az új hét elindult.'); } } }, 60000);
