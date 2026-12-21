@@ -148,8 +148,6 @@ nav.bottom button.on i{background:var(--rose-2)}
 .ghead{position:sticky;top:0;z-index:3;background:var(--bg);display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding:8px 2px 6px;border-bottom:2px solid var(--line)}
 .ghead .grp{font-size:12.5px}
 .ghead .n{font-size:12px;font-weight:700;color:var(--muted)}
-.catrow{display:flex;align-items:center;gap:6px;margin:10px 0 6px}
-.catbtn{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;background:transparent;padding:0 2px;min-height:40px;font-size:15px;font-weight:800;text-align:left}
 .catbtn .chev{flex:none;width:18px;display:inline-flex;justify-content:center;color:var(--muted);transition:transform .15s}
 .catbtn[aria-expanded=false] .chev{transform:rotate(-90deg)}
 .catbtn .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -180,12 +178,44 @@ nav.bottom button.on i{background:var(--rose-2)}
 .bigin{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--rose-3);border-radius:16px;padding:0 14px;min-height:54px}
 .bigin input{flex:1;min-width:0;border:0;outline:none;background:transparent;font-size:17px;font-weight:700}
 .recent{background:#fff;border-radius:14px;padding:8px 14px;font-size:14px;display:flex;flex-direction:column;gap:3px}
+/* naptár programok */
+.ev2{border-radius:12px;background:var(--bg)}
+.ev2.open{background:#FFF0F4}
+.evline{display:flex;align-items:center;gap:8px;padding:2px 6px 2px 10px}
+.evline input[type=checkbox]{width:20px;height:20px;accent-color:#EE8FAE;margin:0;flex:none}
+.evbtn{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:transparent;text-align:left;min-height:44px;padding:0;font-size:15px}
+.evbtn .t{flex:none;font-weight:800;color:var(--rose);font-size:13.5px;min-width:44px}
+.evbtn .x{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.ev2.done .evbtn .x{text-decoration:line-through;color:var(--muted)}
+.evbtn .ni{flex:none;font-size:11px;font-weight:800;color:var(--lav);background:var(--lav-3);border-radius:999px;padding:1px 7px}
+.arrowS{flex:none;width:24px;height:24px;border-radius:999px;background:var(--rose-4);color:var(--rose);display:flex;align-items:center;justify-content:center;transition:transform .15s}
+[aria-expanded=true] .arrowS{transform:rotate(180deg)}
+.evbody{padding:4px 10px 12px;display:flex;flex-direction:column;gap:8px}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:var(--muted)}
+.fl input,.fl textarea{font-size:16px;font-weight:500;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:7px 9px;background:#fff;min-width:0;width:100%}
+.fl textarea{resize:vertical;min-height:58px}
+.evform{display:flex;flex-direction:column;gap:8px;background:var(--bg);border-radius:14px;padding:10px}
+.linkb{border:0;background:transparent;color:var(--lav);font-size:12.5px;font-weight:800;padding:6px 2px;min-height:34px;text-decoration:underline;text-underline-offset:3px}
+input::placeholder,textarea::placeholder{color:#C4A9B6;font-weight:500}
+/* kategória sorok */
+.catrow{display:flex;align-items:center;gap:8px;margin:8px 0 0;background:var(--card);border-radius:16px;padding:4px 6px 4px 14px;box-shadow:0 1px 0 #F3D9E1}
+.catbtn{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:transparent;text-align:left;padding:0;min-height:54px}
+.catbtn .nmw{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.catbtn .nm{font-size:16.5px;font-weight:800;line-height:1.25;overflow-wrap:anywhere;white-space:normal;overflow:visible}
+.catbtn .cn{font-size:12.5px;font-weight:700;color:var(--muted)}
+.arrowc{flex:none;width:34px;height:34px;border-radius:999px;color:#fff;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.catbtn[aria-expanded=true] .arrowc{transform:rotate(180deg)}
+.plus{width:36px;height:36px;font-size:18px}
+.inner{margin:6px 0 4px 12px;padding-left:10px;border-left:3px solid var(--line)}
+.inner .list{gap:6px}
+.cline{font-size:15px;font-weight:600;padding:10px 12px;min-height:46px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:700;z-index:30}
 </style>
 </head>
 <body>
 <div id="root"></div>
 <input id="fileIn" type="file" accept=".json,application/json" class="sr" aria-hidden="true" tabindex="-1">
+<input id="icsIn" type="file" accept=".ics,text/calendar" class="sr" aria-hidden="true" tabindex="-1">
 <script>
 'use strict';
 /* =========================================================
@@ -215,7 +245,7 @@ function blankState() {
     settings: { closeDay: 0, closeTime: '22:00', hoursEnabled: false, capacity: 20, dayMarks: [] },
     groups: [{ id: g1, name: 'Munka' }, { id: g2, name: 'Magánélet' }],
     categories: [{ id: uid(), groupId: g1, name: 'Általános' }, { id: uid(), groupId: g2, name: 'Általános' }],
-    columns: [{ id: 'kijelolve', name: 'Kijelölve' }, { id: 'folyamatban', name: 'Folyamatban' }, { id: 'kesz', name: 'Kész', done: true }],
+    columns: [{ id: 'kijelolve', name: 'Elvégzendő' }, { id: 'folyamatban', name: 'Folyamatban' }, { id: 'kesz', name: 'Elvégezve', done: true }],
     tasks: [],
     calendar: {},          // 'YYYY-MM-DD' -> {mark, note, events:[{id,time,title,done}], doneRec:[id]}
     recurringEvents: [],   // {id, weekday(0-6), time, title}
@@ -226,7 +256,8 @@ function blankState() {
 
 let S = load();
 const ui = { mode: (() => { try { return localStorage.getItem('hetiTervezo:v1:mode') || 'list'; } catch (e) { return 'list'; } })(), view: 'het', col: null, day: null, filter: 'all', detail: null, focus: null, search: '', edit: false, openTask: null, inlineAdd: null, showEmpty: null, addSheet: false, sheetCat: null, sheetWhere: null, recent: [],
-  collapsed: new Set((() => { try { return JSON.parse(localStorage.getItem('hetiTervezo:v1:collapsed') || '[]'); } catch (e) { return []; } })()) };
+  openEv: null, evForm: false,
+  expanded: new Set((() => { try { return JSON.parse(localStorage.getItem('hetiTervezo:v1:expanded') || '[]'); } catch (e) { return []; } })()) };
 
 function load() {
   try {
@@ -240,6 +271,7 @@ function migrate(s) {
   for (const k of Object.keys(b)) if (s[k] === undefined) s[k] = b[k];
   s.settings = Object.assign({}, b.settings, s.settings || {});
   for (const t of s.tasks) { t.subtasks = t.subtasks || []; t.carried = t.carried || 0; t.repeat = t.repeat || 'none'; }
+  for (const c of s.columns) { if (c.id === 'kijelolve' && c.name === 'Kijelölve') c.name = 'Elvégzendő'; if (c.id === 'kesz' && c.name === 'Kész') c.name = 'Elvégezve'; }
   return s;
 }
 function save() {
@@ -431,16 +463,34 @@ function viewHet() {
     h += `<div class="marks">${S.settings.dayMarks.map((m) => `<button class="chip ${cal.mark === m ? 'on' : ''}" style="min-height:32px" data-act="setMark" data-mark="${esc(m)}">${esc(m)}</button>`).join('')}</div>`;
   }
   h += '</div>';
-  if (S.settings.dayMarks.length) h += `<input class="srch" style="padding:6px 10px;font-size:16px" data-bind="dayNote" placeholder="Megjegyzés a naphoz (pl. suli után)" value="${esc(cal.note || '')}">`;
+  if (!evs.length && !ui.evForm) h += '<p class="hint" style="margin:0">Erre a napra nincs program.</p>';
   for (const e of evs) {
-    h += `<div class="ev ${e.done ? 'done' : ''}"><input type="checkbox" style="width:20px;height:20px;accent-color:#EE8FAE;margin:0" data-act="toggleEv" data-eid="${e.id}" data-rec="${e.rec ? 1 : 0}" ${e.done ? 'checked' : ''} aria-label="Kész: ${esc(e.title)}">
-      <span class="t">${esc(e.time || '')}</span><span class="x" style="flex:1">${esc(e.title)}${e.rec ? ' <span class="badge b-repeat">↻</span>' : ''}</span>
-      <button class="catname" style="border:0;min-height:32px" data-act="delEv" data-eid="${e.id}" data-rec="${e.rec ? 1 : 0}" aria-label="Törlés: ${esc(e.title)}">✕</button></div>`;
+    const open = ui.openEv === e.id, r = e.rec ? 1 : 0;
+    const note = e.rec ? ((cal.recNotes || {})[e.id] || '') : (e.note || '');
+    h += `<div class="ev2 ${e.done ? 'done' : ''} ${open ? 'open' : ''}"><div class="evline">
+      <input type="checkbox" data-act="toggleEv" data-eid="${e.id}" data-rec="${r}" ${e.done ? 'checked' : ''} aria-label="Megvolt: ${esc(e.title)}">
+      <button class="evbtn" data-act="openEv" data-eid="${e.id}" aria-expanded="${open}"><span class="t">${esc(timeRange(e))}</span><span class="x">${esc(e.title)}${e.rec ? ' <span class="badge b-repeat">↻</span>' : ''}</span>${note && !open ? '<span class="ni">megj.</span>' : ''}<span class="arrowS" aria-hidden="true">${chev}</span></button></div>`;
+    if (open) {
+      h += `<div class="evbody">
+        <label class="fl">Megjegyzés<textarea data-bind="evNote" data-eid="${e.id}" data-rec="${r}" rows="2">${esc(note)}</textarea></label>
+        <div class="row" style="gap:8px;align-items:flex-end"><label class="fl" style="flex:1">Kezdés<input type="time" data-bind="evStart" data-eid="${e.id}" data-rec="${r}" value="${esc(e.time || '')}"></label>
+        <label class="fl" style="flex:1">Befejezés<input type="time" data-bind="evEnd" data-eid="${e.id}" data-rec="${r}" value="${esc(e.end || '')}"></label></div>
+        <label class="fl">Megnevezés<input data-bind="evTitle" data-eid="${e.id}" data-rec="${r}" value="${esc(e.title)}"></label>
+        ${e.rec ? `<p class="hint" style="margin:0">Minden ${DAYLONG[sd.getDay()]} ismétlődik. Az idő és a név minden hétre érvényes, a megjegyzés csak erre a napra.</p>` : ''}
+        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="movebtn gray" data-act="evIcs" data-eid="${e.id}" data-rec="${r}">Telefon naptárába</button><button class="movebtn back" data-act="delEv" data-eid="${e.id}" data-rec="${r}">Törlés</button></div></div>`;
+    }
+    h += '</div>';
   }
-  h += `<label class="addrow small"><span aria-hidden="true">+</span><input data-add="event" data-key="ev-${ui.day}" placeholder="Időpont, pl. 14:30 Fogorvos" enterkeyhint="done"></label>
-    <label class="hint" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-bind="evRepeat" ${ui.evRepeat ? 'checked' : ''} style="width:18px;height:18px;accent-color:#EE8FAE;margin:0"> minden ${DAYLONG[sd.getDay()]} ismétlődjön</label></div></section>`;
+  if (ui.evForm) {
+    h += `<div class="evform"><label class="fl">Program<input data-role="evTitle" data-key="ev-title" placeholder="Program neve"></label>
+      <div class="row" style="gap:8px"><label class="fl" style="flex:1">Kezdés<input type="time" data-role="evStart"></label><label class="fl" style="flex:1">Befejezés<input type="time" data-role="evEnd"></label></div>
+      <label class="fl">Megjegyzés<textarea data-role="evNote" rows="2"></textarea></label>
+      <label class="hint" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-role="evRep" style="width:18px;height:18px;accent-color:#EE8FAE;margin:0"> minden ${DAYLONG[sd.getDay()]} ismétlődjön</label>
+      <div class="btns"><button class="btn" data-act="evFormClose">Mégse</button><button class="btn dark" data-act="evAdd">Hozzáadás</button></div></div>`;
+  } else h += '<button class="dashrow" style="margin-top:2px" data-act="evFormOpen">+ Új program</button>';
+  h += `<div class="row" style="gap:0 14px;flex-wrap:wrap"><button class="linkb" data-act="weekIcs">Heti programok a telefon naptárába</button><button class="linkb" data-act="icsImport">Betöltés naptárfájlból</button></div></div></section>`;
   if (ui.edit) return h + viewEdit() + '</main>';
-  h += `<div class="seg" style="justify-content:flex-start;margin:12px 0 4px"><button class="chip ${ui.mode !== 'kanban' ? 'on' : 'lav'}" data-act="setMode" data-v="list">Lista</button><button class="chip ${ui.mode === 'kanban' ? 'on' : 'lav'}" data-act="setMode" data-v="kanban">Kanban</button></div>`;
+  h += `<div class="seg" style="justify-content:flex-start;margin:12px 0 4px"><button class="chip ${ui.mode !== 'kanban' ? 'on' : 'lav'}" data-act="setMode" data-v="list">To do lista</button><button class="chip ${ui.mode === 'kanban' ? 'on' : 'lav'}" data-act="setMode" data-v="kanban">Áttekintés</button></div>`;
   if (ui.mode === 'kanban') return h + viewKanban() + '</main>';
   // oszlopok
   h += '<nav class="tabs" aria-label="Oszlopok">';
@@ -460,13 +510,14 @@ function viewHet() {
       const ts = inCat(c);
       const adding = ui.inlineAdd === c.id;
       if (!ts.length && !adding && !showEmpty) { emptyN++; continue; }
-      const collapsed = ui.collapsed.has(c.id) && !adding;
-      gh += `<div class="catrow"><button class="catbtn" data-act="toggleCat" data-id="${c.id}" aria-expanded="${!collapsed}"><span class="chev" aria-hidden="true">⌄</span><span class="nm">${esc(c.name)}</span><span class="n">${ts.length}</span></button>
+      const collapsed = !ui.expanded.has(c.id) && !adding;
+      const left = ts.reduce((a, t) => a + t.subtasks.filter((x) => !x.done).length, 0);
+      gh += `<div class="catrow"><button class="catbtn" data-act="toggleCat" data-id="${c.id}" aria-expanded="${!collapsed}"><span class="nmw"><span class="nm">${esc(c.name)}</span><span class="cn">${ts.length ? `${ts.length} feladat${left ? ` · ${left} lépés hátra` : ''}` : 'nincs feladat'}</span></span><span class="arrowc" style="background:${ink}" aria-hidden="true">${chev}</span></button>
         <button class="plus" data-act="quickAdd" data-cat="${c.id}" aria-label="Új feladat ide: ${esc(c.name)}">+</button></div>`;
       if (!collapsed) {
-        gh += '<div class="list">' + ts.map(compactCard).join('');
+        gh += `<div class="inner" style="border-left-color:${groupColor(g.id)[1]}"><div class="list">` + ts.map(compactCard).join('');
         if (adding) gh += addRow('task', c.id, 'current', ui.col);
-        gh += '</div>';
+        gh += '</div></div>';
       }
     }
     h += `<div class="ghead"><span class="grp" style="color:${ink}">${esc(g.name)}</span><span class="n">${total} feladat</span></div>${gh}`;
@@ -475,6 +526,56 @@ function viewHet() {
     if (!gh && !emptyN) h += '<p class="empty">Még nincs kategória. Kapcsold be a Szerkesztést.</p>';
   }
   return h + '</main>';
+}
+
+const chev = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+function timeRange(e) { return e.time ? (e.end ? `${e.time}–${e.end}` : e.time) : 'egész nap'; }
+function findEv(eid, rec, day = ui.day) {
+  if (String(rec) === '1') return S.recurringEvents.find((r) => r.id === eid);
+  const c = S.calendar[day]; return c && (c.events || []).find((x) => x.id === eid);
+}
+function icsEsc(v) { return String(v || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([,;])/g, '\\$1'); }
+function icsEvent(e, dayStr, note, rec) {
+  const d = dayStr.replace(/-/g, '');
+  const L = ['BEGIN:VEVENT', `UID:${e.id}-${rec ? 'w' : d}@heti-tervezo`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`];
+  if (e.time) {
+    let end = e.end && e.end > e.time ? e.end : `${pad(Math.min(23, Number(e.time.slice(0, 2)) + 1))}:${e.time.slice(3, 5)}`;
+    L.push(`DTSTART:${d}T${e.time.replace(':', '')}00`, `DTEND:${d}T${end.replace(':', '')}00`);
+  } else L.push(`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${ymd(new Date(fromYmd(dayStr).getTime() + DAY + 3 * 3600000)).replace(/-/g, '')}`);
+  L.push(`SUMMARY:${icsEsc(e.title)}`);
+  if (note) L.push(`DESCRIPTION:${icsEsc(note)}`);
+  if (rec) L.push('RRULE:FREQ=WEEKLY');
+  L.push('END:VEVENT');
+  return L;
+}
+function icsWrap(evLines) { return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Heti tervezo//HU', 'CALSCALE:GREGORIAN', ...evLines, 'END:VCALENDAR'].join('\r\n') + '\r\n'; }
+function downloadText(name, text, type) {
+  const blob = new Blob([text], { type });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function parseIcs(text) {
+  const lines = text.replace(/\r?\n[ \t]/g, '').split(/\r?\n/);
+  const out = []; let cur = null;
+  const un = (v) => v.replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1');
+  const dt = (v, params) => {
+    const m = v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})\d{0,2}(Z)?)?$/); if (!m) return null;
+    if (!m[4]) return { day: `${m[1]}-${m[2]}-${m[3]}`, time: '' };
+    const d = m[6] ? new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5])) : new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]);
+    return { day: ymd(d), time: `${pad(d.getHours())}:${pad(d.getMinutes())}` };
+  };
+  for (const ln of lines) {
+    if (ln === 'BEGIN:VEVENT') { cur = {}; continue; }
+    if (ln === 'END:VEVENT') { if (cur && cur.start) out.push(cur); cur = null; continue; }
+    if (!cur) continue;
+    const i = ln.indexOf(':'); if (i < 0) continue;
+    const [name, ...params] = ln.slice(0, i).split(';'); const val = ln.slice(i + 1);
+    if (name === 'DTSTART') cur.start = dt(val, params);
+    else if (name === 'DTEND') cur.end = dt(val, params);
+    else if (name === 'SUMMARY') cur.title = un(val);
+    else if (name === 'DESCRIPTION') cur.note = un(val);
+  }
+  return out;
 }
 
 function colMoveBtns(t) {
@@ -488,7 +589,7 @@ function compactCard(t) {
   const isDone = t.col === doneCol();
   const dn = t.subtasks.filter((s) => s.done).length;
   let h = `<div class="ccard ${open ? 'open' : ''}"><button class="cline" data-act="toggleOpen" data-id="${t.id}" aria-expanded="${open}">
-    <span class="tt ${isDone ? 'done-t' : ''}">${esc(t.title)}</span>${t.urgent ? '<i class="dot" role="img" aria-label="Sürgős"></i>' : ''}${t.subtasks.length ? `<span class="c">${dn}/${t.subtasks.length}</span>` : ''}</button>`;
+    <span class="tt ${isDone ? 'done-t' : ''}">${esc(t.title)}</span>${t.urgent ? '<i class="dot" role="img" aria-label="Sürgős"></i>' : ''}${t.subtasks.length ? `<span class="c">${dn}/${t.subtasks.length}</span>` : ''}<span class="arrowS" aria-hidden="true">${chev}</span></button>`;
   if (open) {
     h += `<div class="cbody">${badges(t)}<div class="subs">${t.subtasks.map((s) => `
       <label class="sub-i ${s.done ? 'dn' : ''}"><input type="checkbox" data-act="toggleSub" data-id="${t.id}" data-sid="${s.id}" ${s.done ? 'checked' : ''}><span>${esc(s.title)}</span></label>`).join('')}
@@ -678,7 +779,7 @@ function viewBeall() {
       ${!c.done && i > 0 ? `<button class="catname" data-act="colUp" data-id="${c.id}" aria-label="Feljebb">↑</button>` : ''}
       ${!c.done && S.columns.filter((x) => !x.done).length > 1 ? `<button class="catname" data-act="delCol" data-id="${c.id}" aria-label="${esc(c.name)} törlése">✕</button>` : ''}</div>`;
   });
-  h += '</div><div style="margin-top:8px"><button class="chip dash" data-act="addCol">+ Új oszlop</button></div><p class="hint">A Kész oszlop mindig az utolsó: a zárás abból archivál.</p>';
+  h += '</div><div style="margin-top:8px"><button class="chip dash" data-act="addCol">+ Új oszlop</button></div><p class="hint">Az Elvégezve oszlop mindig az utolsó: a zárás abból archivál.</p>';
   h += '<h2>Kategóriák</h2><div class="section">';
   for (const g of S.groups) {
     h += `<div class="field"><input data-bind="groupName" data-id="${g.id}" value="${esc(g.name)}" style="max-width:none;flex:1;font-weight:800">
@@ -767,7 +868,41 @@ function ask(q, def = '') { const v = prompt(q, def); return v == null ? null : 
 const ACT = {
   start() { S.initialized = true; runCloses(); commit(); },
   nav(el) { ui.view = el.dataset.v; ui.detail = null; window.scrollTo(0, 0); render(); },
-  pickDay(el) { ui.day = el.dataset.day; render(); },
+  pickDay(el) { ui.day = el.dataset.day; ui.openEv = null; ui.evForm = false; render(); },
+  openEv(el) { ui.openEv = ui.openEv === el.dataset.eid ? null : el.dataset.eid; render(); },
+  evFormOpen() { ui.evForm = true; ui.focus = 'ev-title'; render(); },
+  evFormClose() { ui.evForm = false; render(); },
+  evAdd() {
+    const f = (r) => document.querySelector(`[data-role="${r}"]`);
+    const title = f('evTitle').value.trim();
+    if (!title) { toast('Add meg a program nevét.'); f('evTitle').focus(); return; }
+    const time = f('evStart').value || '', end = f('evEnd').value || '', note = f('evNote').value.trim();
+    if (time && end && end <= time) { toast('A befejezés legyen a kezdés után.'); return; }
+    if (f('evRep').checked) {
+      const r = { id: uid(), weekday: fromYmd(ui.day).getDay(), time, end, title };
+      S.recurringEvents.push(r);
+      if (note) { const c = (S.calendar[ui.day] = S.calendar[ui.day] || {}); (c.recNotes = c.recNotes || {})[r.id] = note; }
+    } else { const c = (S.calendar[ui.day] = S.calendar[ui.day] || {}); (c.events = c.events || []).push({ id: uid(), time, end, title, note, done: false }); }
+    ui.evForm = false; commit();
+  },
+  evIcs(el) {
+    const e = findEv(el.dataset.eid, el.dataset.rec); if (!e) return;
+    const rec = el.dataset.rec === '1';
+    const note = rec ? ((S.calendar[ui.day] || {}).recNotes || {})[e.id] : e.note;
+    downloadText(`${e.title.normalize('NFD').replace(/[^A-Za-z0-9 _-]/g, '').trim().replace(/\s+/g, '-').slice(0, 40) || 'program'}.ics`, icsWrap(icsEvent(e, ui.day, note, rec)), 'text/calendar');
+  },
+  weekIcs() {
+    const L = [];
+    const days = weekDays(S.weekEnd);
+    for (const d of days) {
+      const k = ymd(d), c = S.calendar[k] || {};
+      for (const e of c.events || []) L.push(...icsEvent(e, k, e.note, false));
+    }
+    for (const r of S.recurringEvents) { const d = days.find((x) => x.getDay() === r.weekday); if (d) L.push(...icsEvent(r, ymd(d), '', true)); }
+    if (!L.length) return toast('Ezen a héten nincs program.');
+    downloadText(`heti-programok-${ymd(days[0])}.ics`, icsWrap(L), 'text/calendar');
+  },
+  icsImport() { document.getElementById('icsIn').click(); },
   pickCol(el) { ui.col = el.dataset.col; render(); },
   filter(el) { ui.filter = el.dataset.f; render(); },
   setMark(el) {
@@ -783,6 +918,7 @@ const ACT = {
     commit();
   },
   delEv(el) {
+    ui.openEv = null;
     if (el.dataset.rec === '1') {
       if (!confirm('Ez minden héten ismétlődő esemény. Törlöd az összes hétről?')) return;
       S.recurringEvents = S.recurringEvents.filter((r) => r.id !== el.dataset.eid);
@@ -808,15 +944,16 @@ const ACT = {
   toggleOpen(el) { ui.openTask = ui.openTask === el.dataset.id ? null : el.dataset.id; render(); },
   toggleCat(el) {
     const id = el.dataset.id;
-    if (ui.collapsed.has(id)) ui.collapsed.delete(id); else ui.collapsed.add(id);
+    if (ui.expanded.has(id)) ui.expanded.delete(id); else ui.expanded.add(id);
     if (ui.inlineAdd === id) ui.inlineAdd = null;
-    try { localStorage.setItem(KEY + ':collapsed', JSON.stringify([...ui.collapsed])); } catch (e) {}
+    try { localStorage.setItem(KEY + ':expanded', JSON.stringify([...ui.expanded])); } catch (e) {}
     render();
   },
   quickAdd(el) {
     const c = el.dataset.cat;
     if (ui.inlineAdd === c) { ui.inlineAdd = null; render(); return; }
-    ui.inlineAdd = c; ui.focus = `add-current-${c}-${ui.col || ''}`; render();
+    ui.inlineAdd = c; ui.expanded.add(c); try { localStorage.setItem(KEY + ':expanded', JSON.stringify([...ui.expanded])); } catch (e) {}
+    ui.focus = `add-current-${c}-${ui.col || ''}`; render();
   },
   showEmpty(el) { ui.showEmpty = el.dataset.group || null; render(); },
   openSheet() { ui.addSheet = true; ui.recent = []; ui.sheetWhere = null; ui.focus = 'sheet-add'; render(); },
@@ -922,6 +1059,16 @@ document.addEventListener('change', (ev) => {
     case 'catGroup': { const c = S.categories.find((x) => x.id === el.dataset.id); c.groupId = v; break; }
     case 'dayNote': { const c = (S.calendar[ui.day] = S.calendar[ui.day] || {}); c.note = v; break; }
     case 'evRepeat': ui.evRepeat = el.checked; return;
+    case 'evNote': {
+      if (el.dataset.rec === '1') { const c = (S.calendar[ui.day] = S.calendar[ui.day] || {}); (c.recNotes = c.recNotes || {})[el.dataset.eid] = v.trim(); }
+      else { const e = findEv(el.dataset.eid, 0); if (e) e.note = v.trim(); }
+      break;
+    }
+    case 'evStart': case 'evEnd': case 'evTitle': {
+      const e = findEv(el.dataset.eid, el.dataset.rec); if (!e) return;
+      if (b === 'evTitle') { if (v.trim()) e.title = v.trim(); } else e[b === 'evStart' ? 'time' : 'end'] = v;
+      break;
+    }
     case 'tTitle': if (v.trim()) t.title = v.trim(); break;
     case 'tCat': t.catId = v; break;
     case 'tWhere': if (v.startsWith('current:')) { t.where = 'current'; t.col = v.slice(8); } else { t.where = v; t.col = null; } break;
@@ -991,6 +1138,28 @@ document.getElementById('fileIn').addEventListener('change', async (ev) => {
     ui.view = 'het'; ui.detail = null; ui.col = null; ui.day = null;
     commit(); toast(n ? `Betöltve. ${n} lezáratlan hét lezárva.` : 'Betöltve.');
   } catch (e) { alert('Nem sikerült betölteni: ' + e.message); }
+});
+
+document.getElementById('icsIn').addEventListener('change', async (ev) => {
+  const f = ev.target.files[0]; ev.target.value = '';
+  if (!f) return;
+  try {
+    const items = parseIcs(await f.text());
+    const from = Date.now() - 14 * DAY, to = Date.now() + 120 * DAY;
+    let n = 0, skipped = 0;
+    for (const it of items) {
+      const t = fromYmd(it.start.day).getTime();
+      if (t < from || t > to) { skipped++; continue; }
+      const c = (S.calendar[it.start.day] = S.calendar[it.start.day] || {});
+      c.events = c.events || [];
+      const title = (it.title || 'Program').trim();
+      if (c.events.some((e) => e.title === title && (e.time || '') === it.start.time)) continue;
+      const end = it.end && it.end.day === it.start.day ? it.end.time : '';
+      c.events.push({ id: uid(), time: it.start.time, end, title, note: (it.note || '').trim(), done: false });
+      n++;
+    }
+    commit(); toast(`${n} program betöltve${skipped ? `, ${skipped} régi vagy távoli kihagyva` : ''}.`);
+  } catch (e) { alert('Nem sikerült beolvasni a naptárfájlt: ' + e.message); }
 });
 
 /* ---------- indítás ---------- */
