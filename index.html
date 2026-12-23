@@ -160,6 +160,11 @@ nav.bottom button.on i{background:var(--rose-2)}
 .catbtn .n{flex:none;font-size:12px;font-weight:800;color:var(--muted);background:var(--rose-4);border-radius:999px;padding:1px 8px}
 .plus{flex:none;width:40px;height:40px;border:0;border-radius:999px;background:var(--rose-4);color:var(--rose);font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .ccard{background:var(--card);border-radius:16px;box-shadow:0 1px 0 #F3D9E1;border:1.5px solid transparent}
+.crow{display:flex;align-items:center;padding-right:8px}.crow .cline{flex:1;min-width:0}
+.trash{flex:none;width:36px;height:36px;border:0;border-radius:999px;background:#FCE4E4;color:#8E1F1F;display:flex;align-items:center;justify-content:center}
+.trash.sm{width:32px;height:32px}
+.prow input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+.btn.warn svg{vertical-align:-3px;margin-right:4px}
 .ccard.open{border-color:var(--rose-3)}
 .cline{width:100%;display:flex;align-items:center;gap:10px;border:0;background:transparent;text-align:left;padding:11px 14px;min-height:48px;font-size:15.5px;font-weight:700;line-height:1.3}
 .cline .tt{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -613,7 +618,7 @@ function catBlocks(scope) {
       const collapsed = !exp.has(c.id) && !adding;
       const left = ts.reduce((a, t) => a + t.subtasks.filter((x) => !x.done).length, 0);
       gh += `<div class="catrow"><button class="catbtn" data-act="toggleCat" data-scope="${scope}" data-id="${c.id}" aria-expanded="${!collapsed}"><span class="nmw"><span class="nm">${esc(c.name)}</span><span class="cn">${ts.length ? `${ts.length} feladat${left ? ` · ${left} lépés hátra` : ''}` : 'nincs feladat'}</span></span><span class="arrowc" style="background:${mid}" aria-hidden="true">${chev}</span></button>
-        <button class="plus" data-act="quickAdd" data-scope="${scope}" data-cat="${c.id}" aria-label="Új feladat ide: ${esc(c.name)}">+</button></div>`;
+        <button class="plus" data-act="quickAdd" data-scope="${scope}" data-cat="${c.id}" aria-label="Új feladat ide: ${esc(c.name)}">+</button>${ts.length ? `<button class="trash" data-act="delCatTasks" data-scope="${scope}" data-cat="${c.id}" aria-label="${esc(c.name)} feladatainak törlése ebből a listából">${trashI}</button>` : ''}</div>`;
       if (!collapsed) {
         gh += `<div class="inner" style="border-left-color:${soft}"><div class="list">` + ts.map(compactCard).join('');
         if (adding) gh += addRow('task', c.id, where, col) + `<div class="btns"><button class="btn" data-act="inlineCancel" data-scope="${scope}">Mégsem</button><button class="btn dark" data-act="inlineSave" data-key="add-${where}-${c.id}-${col || ''}">Mentés</button></div>`;
@@ -628,6 +633,7 @@ function catBlocks(scope) {
   return h;
 }
 
+const trashI = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>';
 const chev = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
 function timeRange(e) { return e.time ? (e.end ? `${e.time}–${e.end}` : e.time) : 'egész nap'; }
 function findEv(eid, rec, day = ui.day) {
@@ -688,13 +694,13 @@ function compactCard(t) {
   const open = ui.openTask === t.id;
   const isDone = t.where === 'current' && t.col === doneCol();
   const dn = t.subtasks.filter((s) => s.done).length;
-  let h = `<div class="ccard ${open ? 'open' : ''}"><button class="cline" data-act="toggleOpen" data-id="${t.id}" aria-expanded="${open}">
-    <span class="tt ${isDone ? 'done-t' : ''}">${esc(t.title)}</span>${t.urgent ? '<i class="dot" role="img" aria-label="Sürgős"></i>' : ''}${t.subtasks.length ? `<span class="c">${dn}/${t.subtasks.length}</span>` : ''}<span class="arrowS" aria-hidden="true">${chev}</span></button>`;
+  let h = `<div class="ccard ${open ? 'open' : ''}"><div class="crow"><button class="cline" data-act="toggleOpen" data-id="${t.id}" aria-expanded="${open}">
+    <span class="tt ${isDone ? 'done-t' : ''}">${esc(t.title)}</span>${t.urgent ? '<i class="dot" role="img" aria-label="Sürgős"></i>' : ''}${t.subtasks.length ? `<span class="c">${dn}/${t.subtasks.length}</span>` : ''}<span class="arrowS" aria-hidden="true">${chev}</span></button><button class="trash sm" data-act="delTaskQ" data-id="${t.id}" aria-label="Feladat törlése: ${esc(t.title)}">${trashI}</button></div>`;
   if (open) {
     h += `<div class="cbody">${badges(t)}<div class="subs">${t.subtasks.map((s) => `
       <label class="sub-i ${s.done ? 'dn' : ''}"><input type="checkbox" data-act="toggleSub" data-id="${t.id}" data-sid="${s.id}" ${s.done ? 'checked' : ''}><span>${esc(s.title)}</span></label>`).join('')}
       ${isDone ? '' : `<label class="addrow small"><span aria-hidden="true">+</span><input data-add="sub" data-id="${t.id}" data-key="sub-${t.id}" placeholder="Új lépés…" enterkeyhint="done"></label><div class="btns subb"><button class="btn sm" data-act="subCancel" data-key="sub-${t.id}">Mégsem</button><button class="btn dark sm" data-act="subSave" data-key="sub-${t.id}">Mentés</button></div>`}</div>
-      <div class="row" style="flex-wrap:wrap;gap:8px">${t.where === 'current' ? colMoveBtns(t) : t.where === 'backlog' ? `<button class="movebtn" data-act="toNext" data-id="${t.id}">→ Jövő hétre</button>` : `<button class="movebtn back" data-act="toBacklog" data-id="${t.id}">← Backlogba</button>`}<button class="movebtn gray" data-act="open" data-id="${t.id}">✎ Szerkesztés</button></div></div>`;
+      <div class="row" style="flex-wrap:wrap;gap:8px">${t.where === 'current' ? colMoveBtns(t) : t.where === 'backlog' ? `<button class="movebtn" data-act="toCurrent" data-id="${t.id}">→ Ezen a héten: ${esc(S.columns[0].name)}</button><button class="movebtn" data-act="toNext" data-id="${t.id}">→ Jövő hétre</button>` : `<button class="movebtn back" data-act="toBacklog" data-id="${t.id}">← Backlogba</button>`}<button class="movebtn gray" data-act="open" data-id="${t.id}">✎ Szerkesztés</button></div></div>`;
   }
   return h + '</div>';
 }
@@ -847,7 +853,7 @@ function viewTerv() {
   h += fold('carry', 'Mit viszek tovább jövő hétre?', carry.length);
   if (ui.folds.carry) {
     h += '<div class="foldbody">' + (carry.length
-      ? '<p class="hint" style="margin:0">Ezek a befejezetlen feladatok a vasárnapi záráskor automatikusan átkerülnek a jövő hétre.</p>' + groupedRows(carry, (t) => `<div class="prow"><span class="tt">${esc(t.title)}</span>${cnt(t)}</div>`)
+      ? '<p class="hint" style="margin:0">Ezek a befejezetlen feladatok a vasárnapi záráskor automatikusan átkerülnek a jövő hétre. Ami már nem aktuális, azt jelöld ki, és töröld.</p>' + groupedRows(carry, (t) => `<label class="prow"><input type="checkbox" data-act="carryPick" data-id="${t.id}" ${ui.carryPick && ui.carryPick.has(t.id) ? 'checked' : ''} aria-label="Kijelölés: ${esc(t.title)}"><span class="tt">${esc(t.title)}</span>${cnt(t)}</label>`) + `<div class="btns" style="justify-content:flex-end;margin-top:8px"><button class="btn warn sm" data-act="carryDel" ${ui.carryPick && ui.carryPick.size ? '' : 'style="opacity:.5"'}>${trashI} Kijelöltek törlése${ui.carryPick && ui.carryPick.size ? ` (${ui.carryPick.size})` : ''}</button></div>`
       : '<p class="empty">Minden feladat elkészült, nincs mit tovább vinni.</p>') + '</div>';
   }
   // 2. jövő heti feladatok
@@ -1041,7 +1047,6 @@ function render() {
   const views = { het: viewHet, terv: viewTerv, backlog: viewBacklog, archiv: viewArchiv, beall: viewBeall };
   let h = `<div class="app">${views[ui.view]()}</div>`;
   h += `<nav class="bottom" aria-label="Fő menü"><div class="in">${NAV.map(([k, l]) => `<button class="${ui.view === k ? 'on' : ''}" data-act="nav" data-v="${k}" aria-current="${ui.view === k ? 'page' : 'false'}"><i aria-hidden="true"></i>${l}</button>`).join('')}</div></nav>`;
-  if (ui.view === 'het' && !ui.edit && ui.mode !== 'kanban' && !ui.detail && !ui.addSheet) h += '<button class="fab" data-act="openSheet"><span aria-hidden="true" style="font-size:22px;line-height:1">+</span> Új feladat</button>';
   const dt = ui.detail && task(ui.detail);
   if (dt) h += viewDetail(dt);
   else if (ui.addSheet) h += viewAddSheet();
@@ -1200,6 +1205,11 @@ const ACT = {
     s.done = !s.done; commit();
   },
   delSub(el) { const t = task(el.dataset.id); t.subtasks = t.subtasks.filter((x) => x.id !== el.dataset.sid); commit(); },
+  toCurrent(el) { const t = task(el.dataset.id); t.where = 'current'; t.col = firstCol(); commit(); toast(`Áttéve: ezen a héten, ${S.columns[0].name}.`); },
+  delTaskQ(el) { const t = task(el.dataset.id); if (!confirm(`Biztos vagy benne, hogy törlöd ezt a feladatot?\n\n${t.title}`)) return; S.tasks = S.tasks.filter((x) => x !== t); if (ui.openTask === t.id) ui.openTask = null; commit(); toast('Feladat törölve.'); },
+  delCatTasks(el) { const bl = el.dataset.scope === 'bl', c = S.categories.find((x) => x.id === el.dataset.cat); const ts = S.tasks.filter((t) => t.catId === c.id && (bl ? t.where === 'backlog' : t.where === 'current' && t.col === ui.col)); if (!ts.length) return; if (!confirm(`Biztos vagy benne, hogy törlöd a(z) „${c.name}” alkategória ${ts.length} feladatát ebből a listából?\n\nAz alkategória megmarad.`)) return; S.tasks = S.tasks.filter((t) => !ts.includes(t)); commit(); toast(`${ts.length} feladat törölve.`); },
+  carryPick(el) { ui.carryPick = ui.carryPick || new Set(); const id = el.dataset.id; if (ui.carryPick.has(id)) ui.carryPick.delete(id); else ui.carryPick.add(id); render(); },
+  carryDel() { const ids = ui.carryPick || new Set(); if (!ids.size) return toast('Jelöld ki a törlendő feladatokat.'); if (!confirm(`Biztos vagy benne, hogy törlöd a kijelölt ${ids.size} feladatot?`)) return; S.tasks = S.tasks.filter((t) => !ids.has(t.id)); ui.carryPick = new Set(); commit(); toast('Kijelölt feladatok törölve.'); },
   toNext(el) { const t = task(el.dataset.id); t.where = 'next'; t.col = null; commit(); },
   toBacklog(el) { const t = task(el.dataset.id); t.where = 'backlog'; t.col = null; commit(); },
   open(el) { ui.detail = el.dataset.id; ui.detailSnap = JSON.stringify(task(el.dataset.id)); render(); },
